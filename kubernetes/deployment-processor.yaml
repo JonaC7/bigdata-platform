@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigdata-processor
+  labels:
+    app: bigdata-platform
+    tier: processor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bigdata-platform
+      tier: processor
+  template:
+    metadata:
+      labels:
+        app: bigdata-platform
+        tier: processor
+    spec:
+      containers:
+        - name: r-processor
+          image: bigdata-platform:latest
+          imagePullPolicy: Never
+          command: ["Rscript", "/processor/batch.R"]
+          env:
+            - name: DATA_DIR
+              value: "/data"
+            - name: OUTPUT_DIR
+              value: "/output"
+          volumeMounts:
+            - name: bigdata-storage
+              mountPath: /data
+              subPath: data
+            - name: bigdata-storage
+              mountPath: /output
+              subPath: output
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "4Gi"
+              cpu: "3000m"
+      volumes:
+        - name: bigdata-storage
+          persistentVolumeClaim:
+            claimName: bigdata-pvc

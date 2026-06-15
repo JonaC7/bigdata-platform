@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bigdata-frontend-service
+  labels:
+    app: bigdata-platform
+spec:
+  selector:
+    app: bigdata-platform
+    tier: frontend
+  type: NodePort
+  ports:
+    - protocol: TCP
+      port: 3838
+      targetPort: 3838
+      nodePort: 30838    # Access via: minikube ip → http://<ip>:30838/bigdata

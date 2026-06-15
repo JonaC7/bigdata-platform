@@ -1,0 +1,9 @@
+data/
+output/
+backups/
+*.tar
+*.log
+*.csv
+*.json
+__pycache__/
+.Rhistory

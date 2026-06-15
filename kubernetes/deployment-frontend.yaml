@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigdata-frontend
+  labels:
+    app: bigdata-platform
+    tier: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bigdata-platform
+      tier: frontend
+  template:
+    metadata:
+      labels:
+        app: bigdata-platform
+        tier: frontend
+    spec:
+      containers:
+        - name: shiny-frontend
+          image: bigdata-platform:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3838
+          env:
+            - name: DATA_DIR
+              value: "/data"
+            - name: OUTPUT_DIR
+              value: "/output"
+          volumeMounts:
+            - name: bigdata-storage
+              mountPath: /data
+              subPath: data
+            - name: bigdata-storage
+              mountPath: /output
+              subPath: output
+            - name: nginx-logs
+              mountPath: /host-logs/nginx
+              readOnly: true
+      volumes:
+        - name: bigdata-storage
+          persistentVolumeClaim:
+            claimName: bigdata-pvc
+        - name: nginx-logs
+          hostPath:
+            path: /mnt/nginx-logs
+            type: Directory
